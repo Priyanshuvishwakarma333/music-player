@@ -1,0 +1,710 @@
+ /* =============================================
+   MUSIC PLAYER - style.css
+   Sections:
+   1. CSS Variables (Dark + Light Theme)
+   2. Reset & Base
+   3. Header
+   4. Layout (main grid)
+   5. Player Section (left)
+   6. Album Art
+   7. Track Info
+   8. Progress Bar
+   9. Controls
+   10. Volume
+   11. Playlist Section (right)
+   12. Upload Box
+   13. Search Row
+   14. Playlist Items
+   15. Scrollbar
+   16. Responsive (Mobile)
+============================================= */
+
+
+/* ── 1. CSS VARIABLES ── */
+/* Dark Mode (default) */
+.dark-mode {
+  --bg-main:       #121212;
+  --bg-card:       #1e1e1e;
+  --bg-hover:      #2a2a2a;
+  --bg-active:     #1a3a5c;
+  --accent:        #1db954;    /* Spotify green */
+  --accent-hover:  #17a349;
+  --text-primary:  #ffffff;
+  --text-secondary:#b3b3b3;
+  --border:        #333333;
+  --shadow:        rgba(0,0,0,0.4);
+  --track-bg:      #444;
+  --track-fill:    #1db954;
+}
+
+/* Light Mode */
+.light-mode {
+  --bg-main:       #f0f2f5;
+  --bg-card:       #ffffff;
+  --bg-hover:      #f5f5f5;
+  --bg-active:     #dceeff;
+  --accent:        #0078d4;
+  --accent-hover:  #005fa3;
+  --text-primary:  #111111;
+  --text-secondary:#555555;
+  --border:        #dddddd;
+  --shadow:        rgba(0,0,0,0.12);
+  --track-bg:      #ccc;
+  --track-fill:    #0078d4;
+}
+
+
+/* ── 2. RESET & BASE ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  transition: color 0.2s, background 0.2s, transform 0.1s;
+}
+
+button:hover {
+  color: var(--accent);
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track-bg);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+ul {
+  list-style: none;
+}
+
+
+/* ── 3. HEADER ── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#themeToggle {
+  font-size: 18px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+
+#themeToggle:hover {
+  border-color: var(--accent);
+}
+
+
+/* ── 4. LAYOUT ── */
+main {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  padding: 28px 32px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+
+/* ── 5. PLAYER SECTION (LEFT CARD) ── */
+.player-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 20px var(--shadow);
+  border: 1px solid var(--border);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+
+/* ── 6. ALBUM ART ── */
+.album-art {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  color: var(--accent);
+  border: 3px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.album-art.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(29, 185, 84, 0.3);
+}
+
+/* Spinning disc animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 4s linear infinite;
+  animation-play-state: paused; /* controlled by JS */
+}
+
+/* Embedded cover art image (from ID3 tags), sits on top of the emoji disc */
+#coverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Keyboard shortcuts hint under controls */
+.shortcuts-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.8;
+}
+
+.shortcuts-hint kbd {
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+
+/* ── 7. TRACK INFO ── */
+.track-info {
+  text-align: center;
+  width: 100%;
+}
+
+.track-info h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 6px;
+}
+
+.track-info p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.genre-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+
+/* ── 8. PROGRESS BAR ── */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.progress-container span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: center;
+}
+
+#seekBar {
+  flex: 1;
+}
+
+/* Fill color trick using background-size */
+#seekBar {
+  background: linear-gradient(to right, var(--track-fill) 0%, var(--track-bg) 0%);
+}
+
+
+/* ── 9. CONTROLS ── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.controls button {
+  font-size: 18px;
+  padding: 8px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controls button:hover {
+  background: var(--bg-hover);
+}
+
+/* Big play/pause button */
+.play-btn {
+  width: 56px !important;
+  height: 56px !important;
+  font-size: 22px !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-radius: 50% !important;
+}
+
+.play-btn:hover {
+  background: var(--accent-hover) !important;
+}
+
+/* Active state for shuffle/repeat */
+.controls button.active {
+  color: var(--accent);
+}
+
+
+/* ── 10. VOLUME ── */
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+#volumeBar {
+  flex: 1;
+}
+
+#volumeValue {
+  font-size: 12px;
+  min-width: 36px;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+
+/* ── 11. PLAYLIST SECTION (RIGHT) ── */
+.playlist-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+/* ── 12. UPLOAD BOX ── */
+.upload-box {
+  background: var(--bg-card);
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  color: var(--text-secondary);
+}
+
+.upload-box:hover,
+.upload-box.drag-over {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+.upload-box i {
+  font-size: 36px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.upload-box p {
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.upload-box small {
+  font-size: 12px;
+}
+
+
+/* ── 12b. ADD BY URL ROW ── */
+.url-add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.url-add-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.url-add-row input:focus {
+  border-color: var(--accent);
+}
+
+.url-add-row button {
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.url-add-row button:hover {
+  background: var(--accent-hover);
+  color: #fff;
+}
+
+
+/* ── 13. SEARCH ROW ── */
+.search-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrap i {
+  position: absolute;
+  left: 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.search-input-wrap input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input-wrap input:focus {
+  border-color: var(--accent);
+}
+
+select#genreFilter {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  min-width: 130px;
+  transition: border-color 0.2s;
+}
+
+select#genreFilter:focus {
+  border-color: var(--accent);
+}
+
+
+/* ── 14. PLAYLIST ITEMS ── */
+.playlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0 4px;
+}
+
+.playlist-header button {
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+}
+
+.playlist-header button:hover {
+  border-color: #e74c3c;
+  color: #e74c3c;
+}
+
+.playlist {
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.empty-msg {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-msg i {
+  font-size: 32px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* Each song row */
+.playlist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.playlist-item:last-child {
+  border-bottom: none;
+}
+
+.playlist-item:hover {
+  background: var(--bg-hover);
+}
+
+.playlist-item.active {
+  background: var(--bg-active);
+}
+
+/* Track number or playing indicator */
+.item-num {
+  font-size: 13px;
+  color: var(--text-secondary);
+  width: 20px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.playlist-item.active .item-num {
+  color: var(--accent);
+}
+
+/* Emoji / icon */
+.item-emoji {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+/* Song name + artist */
+.item-meta {
+  flex: 1;
+  min-width: 0; /* allows text-overflow to work */
+}
+
+.item-meta strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+
+.item-meta span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.playlist-item.active .item-meta strong {
+  color: var(--accent);
+}
+
+/* Per-song genre picker (small select in each playlist row) */
+.item-genre-select {
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-main);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  cursor: pointer;
+  max-width: 90px;
+}
+
+.item-genre-select:focus {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+/* Duration */
+.item-duration {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* Delete button on each row */
+.item-del {
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.playlist-item:hover .item-del {
+  opacity: 1;
+}
+
+.item-del:hover {
+  color: #e74c3c !important;
+}
+
+
+/* ── 15. CUSTOM SCROLLBAR ── */
+.playlist::-webkit-scrollbar {
+  width: 6px;
+}
+
+.playlist::-webkit-scrollbar-track {
+  background: var(--bg-card);
+}
+
+.playlist::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.playlist::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+
+/* ── 16. RESPONSIVE (MOBILE) ── */
+@media (max-width: 768px) {
+  main {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .player-section {
+    position: static;
+  }
+
+  .album-art {
+    width: 140px;
+    height: 140px;
+    font-size: 50px;
+  }
+
+  header {
+    padding: 12px 16px;
+  }
+
+  .search-row {
+    flex-direction: column;
+  }
+
+  select#genreFilter {
+    width: 100%;
+  }
+}
